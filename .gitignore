@@ -1,0 +1,30 @@
+
+# Ambiente virtual Python
+.venv/
+venv/
+env/
+
+# Cache e arquivos Python
+__pycache__/
+*.py[cod]
+
+# Configurações locais
+.env
+.env.*
+!.env.example
+
+# Dados brutos e processados da pesquisa
+treino/dados/annotations.csv
+treino/dados/bruto/
+treino/dados/processado/
+
+# Modelos baixados localmente
+treino/modelos/*.task
+
+# Arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
+
+# Arquivos de configuração do editor
+.vscode/
