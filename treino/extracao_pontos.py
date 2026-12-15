@@ -15,7 +15,7 @@ PASTA_VIDEOS = PASTA_TREINO / "dados" / "bruto"
 PASTA_PROCESSADOS = PASTA_TREINO / "dados" / "processado"
 ARQUIVO_CSV = PASTA_PROCESSADOS / "pontos_maos.csv"
 
-ARQUIVO_MODELO = Path(r"C:\libras_modelos\hand_landmarker.task")
+ARQUIVO_MODELO = PASTA_TREINO / "modelos" / "hand_landmarker.task"
 
 EXTENSOES_VIDEO = {
     ".mp4",
