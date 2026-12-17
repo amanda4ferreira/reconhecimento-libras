@@ -1,4 +1,3 @@
-
 import csv
 import unicodedata
 from pathlib import Path

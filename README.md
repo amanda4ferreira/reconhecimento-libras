@@ -1,27 +1,14 @@
+
+
 # Reconhecimento de Sinais Isolados em Libras
 
-## Sobre o projeto
+Protótipo web desenvolvido como parte de um Trabalho de Conclusão de Curso (TCC), com foco no reconhecimento de sinais isolados da Língua Brasileira de Sinais (Libras) utilizando visão computacional e aprendizado de máquina.
 
-Este projeto consiste no desenvolvimento de uma aplicação para reconhecimento de sinais isolados da Língua Brasileira de Sinais (Libras), utilizando técnicas de Inteligência Artificial e Aprendizado de Máquina.
+O sistema utiliza a câmera do navegador e o MediaPipe HandLandmarker para detectar as mãos, registrar seus pontos de referência e coletar amostras de sinais. Os dados coletados são exportados em CSV e preparados por scripts Python para o treinamento de um modelo de reconhecimento.
 
-A proposta é desenvolver um modelo capaz de identificar sinais realizados por meio de movimentos das mãos, contribuindo para pesquisas e soluções tecnológicas voltadas à acessibilidade e à comunicação em Libras.
-
-O projeto está sendo desenvolvido como Trabalho de Conclusão de Curso (TCC) do curso de Engenharia de Software da Universidade do Estado do Pará (UEPA), Campus XV.
-
-## Objetivo geral
-
-Desenvolver um sistema de reconhecimento de sinais isolados em Libras, utilizando extração de pontos de referência das mãos e técnicas de classificação para identificar os sinais apresentados.
-
-## Tecnologias e ferramentas
-
-- **Python:** processamento dos dados e desenvolvimento dos modelos de Aprendizado de Máquina.
-- **MediaPipe:** detecção das mãos e extração de pontos de referência (landmarks).
-- **OpenCV:** processamento de imagens e vídeos.
-- **NumPy e Pandas:** manipulação e organização dos dados.
-- **HTML:** estrutura da aplicação web.
-- **CSS:** estilização da interface.
-- **JavaScript:** funcionamento da aplicação e integração com a câmera.
-- **Git e GitHub:** versionamento e colaboração no projeto.
+> **Estado atual:** coleta de dados e preparação do conjunto de dados.
+>
+> O reconhecimento automático dos sinais ainda não está implementado.
 
 ## Estrutura do projeto
 
@@ -30,168 +17,249 @@ reconhecimento-libras/
 │
 ├── app/
 │   ├── assets/
+│   ├── ferramentas/
 │   ├── model/
 │   ├── index.html
 │   ├── style.css
-│   └── script.js
+│   ├── script.js
+│   └── armazenamento.js
 │
 ├── treino/
-│   ├── notebooks/
-│   ├── modelos/
 │   ├── dados/
-│   │   ├── bruto/
-│   │   └── processado/
+│   ├── modelos/
+│   ├── notebooks/
 │   ├── extracao_pontos.py
 │   ├── listar_classes.py
 │   └── verificar_base.py
 │
-├── documentacao/
+├── ferramentas/
+│   ├── config.py
+│   ├── validar_dados.py
+│   ├── preparar_dados.py
+│   └── requirements.txt
 │
-├── .gitignore
-└── README.md
+├── dados_brutos/
+│   └── CSVs dos participantes
+│
+├── dados_preparados/
+│   └── Conjunto de dados processado
+│
+├── docs/
+│   └── preparacao_dados.md
+│
+├── documentacao/
+│   └── GUIA_DE_EXECUCAO.md
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
 ```
 
-**Observação:** algumas pastas são utilizadas localmente para armazenar modelos e dados de coleta. Nem todos esses arquivos são disponibilizados no GitHub.
+## 1. Tecnologias utilizadas
 
-## Funcionalidades implementadas
+- HTML5
+- CSS3
+- JavaScript
+- MediaPipe HandLandmarker
+- Python
+- OpenCV
+- NumPy
+- Pandas
+- IndexedDB
 
-Atualmente, a aplicação web permite:
+## 2. Abrir o site
 
-- Acessar a câmera do dispositivo;
-- Detectar as mãos utilizando o MediaPipe;
-- Identificar os pontos de referência das mãos;
-- Exibir os landmarks detectados na interface;
-- Selecionar categorias e sinais;
-- Iniciar e finalizar a captura de dados;
-- Registrar os pontos de referência de cada quadro;
-- Exportar os dados coletados em formato CSV.
+O sistema utiliza módulos JavaScript e acesso à câmera, portanto não deve ser aberto diretamente com duplo clique no arquivo HTML.
 
-### Reconhecimento dos sinais
-
-A classificação automática dos sinais ainda está em desenvolvimento.
-
-Nesta etapa, o foco está na coleta, organização e preparação dos dados que serão utilizados posteriormente no treinamento e na avaliação do modelo.
-
-## Classes de sinais selecionadas
-
-Foram selecionadas inicialmente 20 classes, organizadas em três categorias:
-
-**Farmácia e medicamentos**
-- Medicamento
-- Medicina
-- Comprar
-- Pagar
-- Dinheiro
-
-**Unidade de saúde**
-- Hospital
-- Médico (doutor)
-- Enfermeira
-- Sangue
-- Doente
-- Tosse
-- Dor de cabeça
-- Dor de garganta
-
-**Supermercado**
-- Banana
-- Batata
-- Café
-- Carne
-- Leite
-- Feijões
-- Tomate
-
-A meta inicial prevê a utilização de 60 vídeos nos experimentos, distribuídos entre as classes selecionadas. A quantidade e a diversidade das amostras poderão ser ampliadas durante a pesquisa.
-
-## Como executar a aplicação web
-
-### 1. Clonar o repositório
+Entre na pasta `app/` e execute:
 
 ```bash
-git clone https://github.com/amanda4ferreira/reconhecimento-libras.git
+python -m http.server 8000
 ```
 
-### 2. Acessar a pasta do projeto
+Acesse pelo navegador:
 
-```bash
-cd reconhecimento-libras
+```text
+http://localhost:8000
 ```
 
-### 3. Abrir a aplicação
+Também é possível utilizar a extensão Live Server do Visual Studio Code.
 
-Abra a pasta do projeto no Visual Studio Code.
+Permita o acesso à câmera quando solicitado pelo navegador.
 
-Utilize a extensão **Live Server** para executar o arquivo `app/index.html`.
+## 3. Coleta de dados
 
-A aplicação deve ser acessada por um endereço local, como `http://127.0.0.1:5500/app/`, ou por HTTPS.
+O sistema permite registrar múltiplas amostras por sinal e participante.
 
-### 4. Permitir o acesso à câmera
+### Procedimento
 
-Ao abrir a aplicação, o navegador solicitará autorização para utilizar a câmera.
-
-Permita o acesso para que a detecção das mãos funcione corretamente.
-
-**Importante:** a aplicação web utiliza o modelo do MediaPipe disponibilizado por uma URL externa. Portanto, é necessário ter conexão com a internet para carregar essa dependência.
-
-## Coleta de dados
-
-Para realizar uma captura:
-
-1. Abra a aplicação web.
-2. Permita o acesso à câmera.
-3. Selecione a categoria desejada.
-4. Escolha o sinal que será realizado.
-5. Clique em **Iniciar captura**.
+1. Abra o sistema e clique em **Ativar câmera**.
+2. Permita o acesso à webcam.
+3. Informe o identificador do participante, como `P01`.
+4. Selecione o sinal que será registrado.
+5. Inicie a captura e aguarde a contagem regressiva.
 6. Realize o sinal diante da câmera.
-7. Clique em **Finalizar captura**.
-8. Clique em **Baixar CSV** para exportar os dados.
+7. Finalize a captura.
+8. Revise a amostra e escolha entre guardar ou descartar.
+9. Repita o procedimento até atingir a meta de 20 amostras válidas por sinal.
+10. Baixe o CSV do participante ao finalizar a sessão.
 
-Os arquivos CSV contêm informações sobre a identificação da captura, o sinal selecionado, a categoria, os quadros registrados e os pontos de referência das mãos.
+A interface apresenta o progresso da coleta por sinal e o total de amostras registradas.
 
-## Processamento dos dados com Python
+### Critérios de qualidade
 
-O diretório `treino/` contém scripts utilizados no desenvolvimento da etapa de preparação dos dados.
+A revisão da amostra considera:
 
-Entre eles:
+- Quantidade de quadros capturados;
+- Percentual de quadros sem detecção de mão;
+- Duração da gravação;
+- Indicadores de qualidade apresentados na interface.
 
-- `extracao_pontos.py`: realiza a extração dos pontos de referência das mãos a partir de vídeos.
-- `listar_classes.py`: auxilia na listagem das classes disponíveis.
-- `verificar_base.py`: auxilia na verificação da base de dados.
+Amostras com menos de 20 quadros ou mais de 20% dos quadros sem mão são sinalizadas para revisão.
 
-A execução desses scripts depende da configuração do ambiente Python, da instalação das bibliotecas necessárias e da disponibilização do modelo do MediaPipe.
+### Armazenamento
 
-As instruções detalhadas de instalação e execução serão disponibilizadas em `documentacao/GUIA_DE_EXECUCAO.md`.
+As amostras são armazenadas localmente no navegador por meio do IndexedDB.
 
-## Situação do conjunto de dados
+Esse mecanismo permite preservar os dados mesmo após recarregar a página. Entretanto, recomenda-se baixar os CSVs ao final de cada sessão para manter uma cópia de segurança.
 
-O projeto considera inicialmente a utilização do conjunto de dados **V-Librasil**, disponibilizado originalmente pela Universidade Federal de Pernambuco (UFPE).
+Os dados são organizados por participante, e cada CSV contém as amostras registradas durante a coleta.
 
-Foi realizada uma seleção inicial de 20 classes de sinais, totalizando 60 vídeos previstos para utilização nos experimentos.
+## 4. Preparação dos dados
 
-### Autorização de uso
+A preparação dos dados é realizada por scripts Python localizados na pasta `ferramentas/`.
 
-Em 15/12/2026, foi enviada uma solicitação de esclarecimento à UFPE sobre as condições de utilização do conjunto de dados.
+### Requisitos
 
-A solicitação contempla:
+- Python 3.10 ou superior;
+- Bibliotecas especificadas em `ferramentas/requirements.txt`.
 
-- Uso dos vídeos para pesquisa e treinamento do modelo;
-- Utilização no Trabalho de Conclusão de Curso;
-- Publicação do código-fonte no GitHub;
-- Possibilidade de disponibilização pública do modelo treinado;
-- Divulgação dos resultados e métricas dos experimentos.
+Na raiz do projeto, execute:
 
-**Status:** Aguardando retorno sobre as condições de uso e autorização.
+```bash
+pip install -r ferramentas/requirements.txt
+```
 
-Os vídeos originais não serão redistribuídos sem a devida autorização. Até a confirmação das condições de uso, os dados que possam estar sujeitos a restrições permanecerão fora do repositório público.
+### Organização dos dados
 
-## Próximas etapas
+Coloque os CSVs exportados da interface dentro da pasta:
 
-- [x] Criar a estrutura inicial do projeto.
-- [x] Configurar o ambiente de desenvolvimento.
-- [x] Integrar o MediaPipe à aplicação web.
-- [x] Implementar a detecção das mãos.
-- [x] Implementar a captura dos pontos de referência.
-- [x] Implementar a exportação dos dados em CSV.
-- [ ] Organizar e ampliar a base de dados.
-- [ ] Realizar o processamento e a preparação dos dados.
+```text
+dados_brutos/
+```
+
+Os dados podem ser organizados por participante, facilitando o controle das amostras.
+
+### Validação
+
+Execute:
+
+```bash
+python ferramentas/validar_dados.py
+```
+
+O script verifica os arquivos de coleta, identifica problemas nas amostras e gera um relatório de validação.
+
+Entre os critérios considerados estão:
+
+- Quantidade mínima de quadros;
+- Percentual de quadros sem mão;
+- Consistência dos rótulos e participantes;
+- Presença dos quadros esperados;
+- Integridade das coordenadas;
+- Identificação de quadros duplicados;
+- Compatibilidade do formato CSV.
+
+Arquivos no formato antigo, sem as novas colunas de controle, não são compatíveis com os scripts atuais.
+
+### Preparação
+
+Execute:
+
+```bash
+python ferramentas/preparar_dados.py
+```
+
+O processo realiza:
+
+- Validação dos dados;
+- Organização das mãos em espaços fixos;
+- Remoção de quadros sem mão no início e no final;
+- Reamostragem temporal para 30 quadros;
+- Normalização das coordenadas;
+- Preparação das características das mãos;
+- Divisão dos dados em treino, validação e teste.
+
+O conjunto preparado é armazenado em:
+
+```text
+dados_preparados/
+```
+
+Os arquivos gerados incluem:
+
+- `dataset.npz`
+- `metadados.csv`
+- `relatorio_validacao.md`
+- `relatorio_preparacao.md`
+
+Mais detalhes estão disponíveis em [docs/preparacao_dados.md](docs/preparacao_dados.md).
+
+## 5. Organização e normalização das mãos
+
+Cada amostra é organizada em dois espaços fixos, correspondentes às mãos esquerda e direita, conforme a lateralidade identificada pelo MediaPipe.
+
+O processamento considera:
+
+- 21 pontos de referência por mão;
+- Coordenadas tridimensionais;
+- Normalização da forma da mão;
+- Posição do pulso na imagem;
+- Presença ou ausência de cada mão;
+- Reamostragem para 30 quadros.
+
+Cada amostra preparada resulta em uma matriz de dimensão:
+
+```text
+30 × 132
+```
+
+A normalização busca reduzir variações relacionadas ao tamanho e à distância da mão em relação à câmera, preservando informações relevantes para o reconhecimento dos sinais.
+
+## 6. Divisão dos dados
+
+O conjunto de dados é dividido em:
+
+- Treino;
+- Validação;
+- Teste.
+
+A divisão é realizada por participante, evitando que amostras de uma mesma pessoa sejam distribuídas entre os conjuntos.
+
+Essa estratégia busca reduzir o risco de resultados artificialmente elevados causados por gravações muito semelhantes entre treino e teste.
+
+Com menos de três participantes, a divisão por participante não é possível. Nesse caso, os scripts utilizam uma divisão alternativa e emitem um aviso sobre as limitações da avaliação.
+
+Recomenda-se coletar dados de pelo menos cinco participantes.
+
+## 7. Privacidade e segurança dos dados
+
+Os dados da pesquisa devem ser armazenados localmente e protegidos.
+
+CSVs de participantes, vídeos brutos, conjuntos processados e modelos grandes não devem ser enviados ao repositório público do GitHub.
+
+O arquivo `.gitignore` exclui os principais diretórios de dados e arquivos locais.
+
+A coleta deve utilizar apenas participantes que tenham consentido com a participação na pesquisa, conforme os procedimentos e autorizações aplicáveis ao TCC.
+
+## 8. Estado atual e próximas etapas
+
+O projeto está em desenvolvimento e contempla a coleta e preparação dos dados para o futuro sistema de reconhecimento.
+
+As próximas etapas previstas são:
+
+3. Treinar o primeiro modelo de reconhecimento;
+4. Integrar o modelo ao site;
+5. Avaliar os resultados por meio de métricas como acurácia, F1-score e matriz de confusão;
+6. Refinar a interface, a documentação e a metodologia do TCC.
+

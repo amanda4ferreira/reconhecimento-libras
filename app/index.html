@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -37,6 +36,8 @@
 
     <main class="container main-content" id="main">
 
+        <h1 class="sr-only">Reconhecimento de sinais em Libras</h1>
+
         <section class="workspace">
 
             <!-- COLUNA PRINCIPAL: CÂMERA -->
@@ -73,7 +74,7 @@
                         <p>Ative a câmera para começar a detecção das mãos.</p>
                     </div>
 
-                    <!-- SOBREPOSIÇÕES DA CÂMERA -->
+                    <!-- SOBREPOSIÇÕES (visíveis só com a câmera ligada) -->
                     <div class="overlay overlay-top">
                         <span class="overlay-chip" id="handChip">
                             <span class="chip-dot" aria-hidden="true"></span>
@@ -87,7 +88,7 @@
                     </div>
 
                     <div class="countdown" id="countdownOverlay" hidden aria-hidden="true">
-                        <span class="countdown-label">Prepare o sinal</span>
+                        <span class="countdown-label" id="countdownLabel">Prepare o sinal</span>
                         <strong id="countdownNumber">3</strong>
                     </div>
 
@@ -140,7 +141,7 @@
                         <input type="text" id="participantId" maxlength="20"
                             placeholder="Ex.: P01" autocomplete="off" spellcheck="false">
 
-                        <span class="category-hint">
+                        <span class="field-hint">
                             Use um código, não o nome da pessoa.
                         </span>
                     </div>
@@ -179,9 +180,18 @@
                             </optgroup>
                         </select>
 
-                        <span class="category-hint">
-                            Categoria: <strong id="categoryHint">Farmácia e medicamentos</strong>
-                        </span>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-text">
+                            <span id="progressLabel">0 de 20 amostras deste sinal</span>
+                            <span id="progressTotal">Total: 0/0</span>
+                        </div>
+                        <div class="progress-bar" id="progressBar" role="progressbar"
+                            aria-label="Progresso do sinal selecionado"
+                            aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
                     </div>
 
                     <div class="frame-count" aria-live="off">
@@ -192,6 +202,20 @@
                         <div class="empty-count" id="emptyBox">
                             <span class="frame-count-label">Sem mão</span>
                             <strong id="emptyCounter">0</strong>
+                        </div>
+                    </div>
+
+                    <div class="review" id="reviewBox" hidden>
+                        <p class="review-title" id="reviewTitle">Amostra pronta</p>
+                        <p class="review-detail" id="reviewDetail"></p>
+
+                        <div class="review-actions">
+                            <button class="btn btn-primary" id="saveSample" type="button">
+                                Guardar amostra
+                            </button>
+                            <button class="btn btn-secondary" id="discardSample" type="button">
+                                Descartar
+                            </button>
                         </div>
                     </div>
 
@@ -216,6 +240,10 @@
                             Baixar CSV
                         </button>
                     </div>
+
+                    <button class="btn-link" id="clearData" type="button" disabled>
+                        Apagar dados salvos deste participante
+                    </button>
 
                     <p class="camera-tip" id="captureMessage" role="status" aria-live="polite">
                         Ative a câmera para iniciar a coleta.

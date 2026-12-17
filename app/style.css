@@ -1,3 +1,7 @@
+/* =========================================================
+   Libras | Reconhecimento de Sinais
+   ========================================================= */
+
 :root {
     --primary: #168653;
     --primary-dark: #106b41;
@@ -68,6 +72,19 @@ select {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
     border-radius: 6px;
+}
+
+/* Visível apenas para leitores de tela */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .skip-link {
@@ -172,41 +189,8 @@ select {
 
 .main-content {
     flex: 1;
-    padding-top: 36px;
+    padding-top: 28px;
     padding-bottom: 56px;
-}
-
-.welcome-section {
-    margin-bottom: 26px;
-}
-
-.section-tag {
-    display: inline-block;
-    color: var(--primary-dark);
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-}
-
-.welcome-section h1 {
-    font-size: clamp(30px, 4.4vw, 44px);
-    line-height: 1.12;
-    margin-top: 8px;
-    letter-spacing: -1.4px;
-    max-width: 760px;
-}
-
-.welcome-section h1 span {
-    color: var(--primary);
-}
-
-.welcome-section > p {
-    color: var(--text-light);
-    font-size: 17px;
-    line-height: 1.6;
-    margin-top: 12px;
-    max-width: 640px;
 }
 
 /* =========================================================
@@ -642,13 +626,117 @@ select {
     box-shadow: 0 0 0 4px rgba(192, 57, 43, 0.14);
 }
 
-.category-hint {
+.field-hint {
     font-size: 13px;
     color: var(--text-light);
 }
 
-.category-hint strong {
+.field-hint strong {
     color: var(--primary-dark);
+}
+
+/* PROGRESSO POR SINAL */
+
+.progress {
+    margin-top: 14px;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-light);
+}
+
+.progress-text span:first-child {
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.progress-bar {
+    height: 8px;
+    margin-top: 6px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.progress-fill.is-complete {
+    background: var(--primary-dark);
+}
+
+/* REVISÃO DA AMOSTRA */
+
+.review {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius-md);
+}
+
+.review.is-invalid {
+    background: var(--warning-light);
+    border-color: var(--warning);
+}
+
+.review-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary-dark);
+}
+
+.review.is-invalid .review-title {
+    color: var(--warning-text);
+}
+
+.review-detail {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.review-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.review.is-invalid .review-detail {
+    color: var(--warning-text);
+}
+
+/* Botão em formato de link (ação secundária) */
+
+.btn-link {
+    display: block;
+    margin: 12px auto 0;
+    padding: 4px 6px;
+    background: none;
+    border: 0;
+    color: var(--text-light);
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.btn-link:hover:not(:disabled) {
+    color: var(--danger-dark);
+}
+
+.btn-link:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 /* CONTADOR DE QUADROS */
@@ -852,45 +940,8 @@ select {
 }
 
 /* =========================================================
-   INFORMAÇÕES E RODAPÉ
+   RODAPÉ
    ========================================================= */
-
-.information-card {
-    display: flex;
-    gap: 16px;
-    align-items: flex-start;
-    background: #edf7f0;
-    border: 1px solid #d5eadb;
-    border-radius: var(--radius-md);
-    padding: 20px 22px;
-    margin-top: 28px;
-}
-
-.information-icon {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #cfe8d9;
-    color: var(--primary-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 800;
-}
-
-.information-card h3 {
-    font-size: 16px;
-    margin-bottom: 4px;
-}
-
-.information-card p {
-    color: #4a6355;
-    font-size: 14.5px;
-    line-height: 1.65;
-    max-width: 780px;
-}
 
 .footer {
     background: var(--white);
@@ -935,10 +986,6 @@ select {
         display: none;
     }
 
-    .welcome-section > p {
-        font-size: 16px;
-    }
-
     .card {
         padding: 16px;
         border-radius: 16px;
@@ -958,7 +1005,8 @@ select {
         flex: 1 1 100%;
     }
 
-    .capture-actions {
+    .capture-actions,
+    .review-actions {
         grid-template-columns: 1fr;
     }
 

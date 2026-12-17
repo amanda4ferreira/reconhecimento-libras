@@ -1,30 +1,42 @@
+# Dados de participantes e arquivos gerados: NÃO publicar
+dados_brutos/
+!dados_brutos/.gitkeep
 
-# Ambiente virtual Python
+dados_preparados/
+treino/dados/bruto/
+treino/dados/processado/
+
+# Metadados da base V-LIBRASIL
+treino/dados/annotations.csv
+
+# Modelos baixados ou treinados localmente
+modelos/
+treino/modelos/*.task
+treino/modelos/*.keras
+treino/modelos/*.h5
+treino/modelos/*.pt
+treino/modelos/*.pth
+treino/modelos/*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
 .venv/
 venv/
 env/
 
-# Cache e arquivos Python
-__pycache__/
-*.py[cod]
-
-# Configurações locais
+# Configurações locais e credenciais
 .env
 .env.*
 !.env.example
-
-# Dados brutos e processados da pesquisa
-treino/dados/annotations.csv
-treino/dados/bruto/
-treino/dados/processado/
-
-# Modelos baixados localmente
-treino/modelos/*.task
 
 # Arquivos temporários
 *.log
 .DS_Store
 Thumbs.db
 
-# Arquivos de configuração do editor
+# Configurações do editor
 .vscode/
+
+# Notebooks - arquivos de checkpoint
+.ipynb_checkpoints/
