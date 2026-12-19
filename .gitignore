@@ -1,0 +1,43 @@
+# Dados de participantes e arquivos gerados: NÃO publicar
+dados_brutos/
+!dados_brutos/.gitkeep
+
+dados_preparados/
+treino/dados/bruto/
+treino/dados/processado/
+treino/dados/preparado/
+
+# Metadados da base V-LIBRASIL
+treino/dados/annotations.csv
+
+# Modelos baixados ou treinados localmente
+modelos/
+treino/modelos/*.task
+treino/modelos/*.keras
+treino/modelos/*.h5
+treino/modelos/*.pt
+treino/modelos/*.pth
+treino/modelos/*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Configurações locais e credenciais
+.env
+.env.*
+!.env.example
+
+# Arquivos temporários
+*.log
+.DS_Store
+Thumbs.db
+
+# Configurações do editor
+.vscode/
+
+# Notebooks - arquivos de checkpoint
+.ipynb_checkpoints/
