@@ -1006,6 +1006,7 @@ select {
     }
 
     .capture-actions,
+    .recognize-actions,
     .review-actions {
         grid-template-columns: 1fr;
     }
@@ -1025,5 +1026,115 @@ select {
     *::after {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+
+/* =========================================================
+   RECONHECIMENTO
+   ========================================================= */
+
+.recognize-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.recognize-result {
+    margin-top: 16px;
+    padding: 16px;
+    background: var(--primary-light);
+    border: 1.5px solid var(--primary);
+    border-radius: var(--radius-md);
+}
+
+.recognize-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    color: var(--primary-dark);
+}
+
+.recognize-word {
+    margin-top: 2px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.4px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.recognize-word.is-uncertain {
+    font-size: 22px;
+    color: var(--warning-text);
+}
+
+.confidence-bar {
+    height: 8px;
+    margin-top: 12px;
+    background: var(--white);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.confidence-fill {
+    height: 100%;
+    width: 0;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+}
+
+.recognize-detail {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.recognize-top {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--text-light);
+}
+
+.recognize-top li + li {
+    margin-top: 2px;
+}
+
+.recognize-voice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}
+
+.recognize-card .camera-tip {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confidence-fill {
+        transition: none;
     }
 }

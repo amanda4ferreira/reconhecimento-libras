@@ -125,6 +125,61 @@
             <!-- COLUNA LATERAL -->
             <div class="side-column">
 
+                <!-- RECONHECIMENTO -->
+                <section class="recognize-card card" aria-labelledby="recognizeTitle">
+
+                    <div class="card-header">
+                        <div>
+                            <h2 id="recognizeTitle">Reconhecer sinal</h2>
+                            <p>Faça um sinal e veja a palavra em português.</p>
+                        </div>
+
+                        <span class="summary-badge" id="recModelBadge">Modelo não carregado</span>
+                    </div>
+
+                    <div class="recognize-actions">
+                        <button class="btn btn-primary" id="recStart" type="button" disabled>
+                            <span class="btn-dot" aria-hidden="true"></span>
+                            Reconhecer sinal
+                        </button>
+
+                        <button class="btn btn-danger" id="recStop" type="button" disabled>
+                            <span class="btn-square" aria-hidden="true"></span>
+                            <span id="recStopText">Finalizar</span>
+                        </button>
+                    </div>
+
+                    <div class="recognize-result" id="recResult" hidden>
+                        <p class="recognize-label">Sinal reconhecido</p>
+                        <p class="recognize-word" id="recWord"></p>
+
+                        <div class="confidence-bar" id="recBar" role="progressbar"
+                            aria-label="Confiança do reconhecimento"
+                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div class="confidence-fill" id="recFill"></div>
+                        </div>
+
+                        <p class="recognize-detail" id="recDetail"></p>
+
+                        <ol class="recognize-top" id="recTop" aria-label="Sinais mais prováveis"></ol>
+                    </div>
+
+                    <div class="recognize-voice" id="recVoiceBox">
+                        <label class="check">
+                            <input type="checkbox" id="recSpeak" checked>
+                            Falar o resultado
+                        </label>
+
+                        <button class="btn-link" id="recRepeat" type="button" disabled>
+                            Repetir fala
+                        </button>
+                    </div>
+
+                    <p class="camera-tip" id="recMessage" role="status" aria-live="polite">
+                        Ative a câmera para reconhecer sinais.
+                    </p>
+                </section>
+
                 <!-- COLETA DE DADOS -->
                 <section class="capture-card card" aria-labelledby="captureTitle">
 

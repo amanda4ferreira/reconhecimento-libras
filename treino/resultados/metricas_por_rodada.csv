@@ -1,0 +1,7 @@
+﻿rodada,modelo,acuracia,precisao,recall,f1
+teste_Articulador1,GRU,0.05,0.05,0.05,0.05
+teste_Articulador1,Referencia_RegLog,0.1,0.1,0.1,0.1
+teste_Articulador2,GRU,0.15,0.06704545454545455,0.15,0.07833333333333334
+teste_Articulador2,Referencia_RegLog,0.2,0.08472222222222223,0.2,0.10499999999999998
+teste_Articulador3,GRU,0.15,0.06666666666666667,0.15,0.09166666666666666
+teste_Articulador3,Referencia_RegLog,0.3,0.20416666666666666,0.3,0.22833333333333333

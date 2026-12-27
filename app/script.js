@@ -11,6 +11,8 @@ import {
     apagarAmostrasDoParticipante
 } from "./armazenamento.js";
 
+import { criarReconhecedor } from "./reconhecimento.js";
+
 // ELEMENTOS DA CÂMERA
 const video = document.getElementById("video");
 const canvas = document.getElementById("outputCanvas");
@@ -85,6 +87,11 @@ const MIN_QUADROS = 20;
 const LIMITE_QUADROS_SEM_MAO = 0.2;
 
 const CHAVE_PARTICIPANTE = "libras_participante";
+
+// Reconhecimento do sinal (modelo treinado rodando no navegador)
+const reconhecedor = criarReconhecedor(video, {
+    aoMudarEstado: () => atualizarControles()
+});
 
 // CATEGORIAS AUTOMÁTICAS DOS SINAIS (preenchidas sozinhas no CSV)
 const categoriasSinais = {
@@ -179,7 +186,7 @@ function proximaAmostra(sinal) {
 function atualizarControles() {
 
     const camera = Boolean(cameraStream);
-    const ocupado = estado !== "parado";
+    const ocupado = estado !== "parado" || reconhecedor.ocupado();
     const emContagemOuGravacao =
         estado === "contando" || estado === "gravando";
 
@@ -196,6 +203,11 @@ function atualizarControles() {
     clearDataButton.disabled = totalSalvas === 0 || ocupado;
 
     reviewBox.hidden = estado !== "revisando";
+
+    reconhecedor.sincronizar({
+        camera,
+        coletaEmAndamento: estado !== "parado"
+    });
 }
 
 function atualizarQuadrosSemMao() {
@@ -324,8 +336,8 @@ function atualizarInterfaceMaos(quantidade) {
         resultTitle.textContent = "Aguardando sinal...";
 
         resultDescription.textContent =
-            "A câmera está ativa. Apresente um sinal " +
-            "com as mãos visíveis para iniciar a detecção.";
+            "A câmera está ativa. Apresente um sinal com as mãos " +
+            "visíveis ou use o painel Reconhecer sinal.";
 
         resultIndicator.classList.remove("active");
 
@@ -351,7 +363,7 @@ function atualizarInterfaceMaos(quantidade) {
     resultDescription.textContent =
         "O MediaPipe identificou " + quantidade +
         (quantidade === 1 ? " mão na imagem." : " mãos na imagem.") +
-        " A classificação do sinal ainda não está integrada.";
+        " Use o painel Reconhecer sinal para identificar o sinal.";
 
     resultIndicator.classList.add("active");
 }
@@ -444,8 +456,8 @@ async function ativarCamera() {
         resultTitle.textContent = "Aguardando sinal...";
 
         resultDescription.textContent =
-            "As mãos serão detectadas em tempo real. " +
-            "A classificação automática da palavra ainda será integrada.";
+            "As mãos são detectadas em tempo real. " +
+            "Use o painel Reconhecer sinal para identificar a palavra.";
 
         resultIndicator.classList.add("active");
 
@@ -456,6 +468,9 @@ async function ativarCamera() {
         atualizarControles();
 
         detectarMaos();
+
+        // Carrega o modelo de reconhecimento em segundo plano
+        reconhecedor.prepararModelo();
 
     } catch (erro) {
 
@@ -538,6 +553,9 @@ function detectarMaos() {
         if (estado === "gravando") {
             registrarQuadro(resultado);
         }
+
+        // REGISTRAR QUADRO SE ESTIVER RECONHECENDO UM SINAL
+        reconhecedor.aoDetectar(resultado);
     }
 
     animationFrameId = requestAnimationFrame(detectarMaos);
