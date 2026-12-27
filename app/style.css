@@ -1229,3 +1229,63 @@ body[data-modo="atendimento"] .workspace {
         display: none;
     }
 }
+
+
+/* =========================================================
+   RESPOSTA DO ATENDENTE
+   ========================================================= */
+
+.resposta-card {
+    margin-top: 22px;
+}
+
+body[data-modo="coleta"] .resposta-card {
+    display: none;
+}
+
+.resposta-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.resposta-form input {
+    flex: 1 1 260px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: 18px var(--font);
+    color: var(--text);
+}
+
+.resposta-frases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.resposta-frases button {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-muted);
+    color: var(--text);
+    font: 600 14px var(--font);
+    cursor: pointer;
+}
+
+.resposta-tela {
+    margin-top: 16px;
+    padding: 28px 20px;
+    background: var(--text);
+    color: #fff;
+    border-radius: var(--radius-md);
+    font-size: clamp(34px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+}

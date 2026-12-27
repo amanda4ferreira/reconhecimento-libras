@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="style.css">
     <script type="module" src="script.js"></script>
     <script type="module" src="abas.js"></script>
+    <script type="module" src="resposta.js"></script>
 </head>
 
 <body data-modo="atendimento">
@@ -334,6 +335,35 @@
                 </aside>
 
             </div>
+        </section>
+
+        <!-- RESPOSTA DO ATENDENTE -->
+        <section class="resposta-card card" aria-labelledby="respostaTitulo">
+
+            <div class="card-header">
+                <div>
+                    <h2 id="respostaTitulo">Resposta do atendente</h2>
+                    <p>Digite e a pessoa surda lê abaixo.</p>
+                </div>
+            </div>
+
+            <form class="resposta-form" id="respostaForm">
+                <label class="sr-only" for="respostaTexto">Resposta</label>
+                <input type="text" id="respostaTexto" maxlength="120" autocomplete="off"
+                    placeholder="Ex.: São 10 reais">
+                <button class="btn btn-primary" type="submit">Mostrar</button>
+                <button class="btn btn-secondary" id="respostaLimpar" type="button">Limpar</button>
+            </form>
+
+            <div class="resposta-frases" aria-label="Frases prontas">
+                <button type="button">Olá, posso ajudar?</button>
+                <button type="button">Aguarde um momento</button>
+                <button type="button">Pode repetir o sinal?</button>
+                <button type="button">Dinheiro ou cartão?</button>
+                <button type="button">Obrigado!</button>
+            </div>
+
+            <p class="resposta-tela" id="respostaTela" aria-live="polite" hidden></p>
         </section>
 
     </main>
