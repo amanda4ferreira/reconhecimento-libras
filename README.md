@@ -1,54 +1,53 @@
-
-
 # Reconhecimento de Sinais Isolados em Libras
 
 Protótipo web desenvolvido como parte de um Trabalho de Conclusão de Curso (TCC), com foco no reconhecimento de sinais isolados da Língua Brasileira de Sinais (Libras) utilizando visão computacional e aprendizado de máquina.
 
-O sistema utiliza a câmera do navegador e o MediaPipe HandLandmarker para detectar as mãos, registrar seus pontos de referência e coletar amostras de sinais. Os dados coletados são exportados em CSV e preparados por scripts Python para o treinamento de um modelo de reconhecimento.
+O sistema utiliza a câmera do navegador e o MediaPipe HandLandmarker para detectar as mãos, coletar amostras e reconhecer sinais, mostrando o resultado em português, em texto e voz. Os dados coletados são exportados em CSV e preparados por scripts Python; o modelo é treinado em Python e executado no navegador com TensorFlow.js.
 
-> **Estado atual:** coleta de dados e preparação do conjunto de dados.
+> **Estado atual:** protótipo com coleta, treino e reconhecimento no navegador.
 >
-> O reconhecimento automático dos sinais ainda não está implementado.
+> A precisão ainda é baixa e não permite uso real: faltam dados de mais pessoas.
 
 ## Estrutura do projeto
 
 ```text
 reconhecimento-libras/
 │
-├── app/
-│   ├── assets/
-│   ├── ferramentas/
-│   ├── model/
+├── app/                      # site (coleta e reconhecimento)
+│   ├── model/                # modelo exportado para o navegador
 │   ├── index.html
 │   ├── style.css
 │   ├── script.js
-│   └── armazenamento.js
+│   ├── armazenamento.js
+│   ├── reconhecimento.js
+│   ├── preparacao.js
+│   └── modelo.js
 │
-├── treino/
+├── treino/                   # vídeos, treino, avaliação e exportação
 │   ├── dados/
-│   ├── modelos/
-│   ├── notebooks/
+│   ├── modelos/              # criada pelo treino (modelo não versionado)
+│   ├── resultados/           # métricas e relatórios
+│   ├── baixar_videos.py
+│   ├── baixar_videos_hf.py
 │   ├── extracao_pontos.py
-│   ├── listar_classes.py
-│   └── verificar_base.py
+│   ├── extracao_pose.py
+│   ├── preparar_videos.py
+│   ├── treinar_validacao_cruzada.py
+│   ├── exportar_para_web.py
+│   ├── ablacao.py
+│   └── outros scripts de verificação
 │
-├── ferramentas/
+├── ferramentas/              # preparação das gravações do site
 │   ├── config.py
 │   ├── validar_dados.py
-│   ├── preparar_dados.py
-│   └── requirements.txt
+│   └── preparar_dados.py
 │
-├── dados_brutos/
-│   └── CSVs dos participantes
-│
-├── dados_preparados/
-│   └── Conjunto de dados processado
+├── dados_brutos/             # CSVs dos participantes (não versionado)
+├── dados_preparados/         # dados processados (não versionado)
 │
 ├── docs/
+│   ├── GUIA_DE_EXECUCAO.md
 │   └── preparacao_dados.md
-│
-├── documentacao/
-│   └── GUIA_DE_EXECUCAO.md
 │
 ├── README.md
 ├── requirements.txt
@@ -61,6 +60,9 @@ reconhecimento-libras/
 - CSS3
 - JavaScript
 - MediaPipe HandLandmarker
+- TensorFlow.js (reconhecimento no navegador)
+- TensorFlow/Keras e scikit-learn (treino e avaliação)
+- Síntese de voz do navegador
 - Python
 - OpenCV
 - NumPy
@@ -86,6 +88,25 @@ http://localhost:8000
 Também é possível utilizar a extensão Live Server do Visual Studio Code.
 
 Permita o acesso à câmera quando solicitado pelo navegador.
+
+## Reconhecimento de sinais
+
+1. Ative a câmera e aguarde o selo **Modelo pronto**.
+2. Clique em **Reconhecer sinal** e aguarde a contagem.
+3. Faça o sinal. A gravação termina quando as mãos saem da imagem, ou pelo botão **Finalizar**.
+4. O site mostra a palavra, a confiança e os três sinais mais prováveis. Com a opção **Falar o resultado**, a palavra é lida em voz alta.
+
+Abaixo de 50% de confiança, o site informa **Não tenho certeza**.
+
+São reconhecidos 20 sinais isolados:
+
+| Contexto | Sinais |
+|---|---|
+| Farmácia e comércio | Medicamento, Medicina, Comprar, Pagar, Dinheiro |
+| Saúde | Hospital, Médico, Enfermeira, Sangue, Doente, Tosse, Dor de cabeça, Dor de garganta |
+| Supermercado | Banana, Batata, Café, Carne, Leite, Feijões, Tomate |
+
+O protótipo não substitui um intérprete de Libras.
 
 ## 3. Coleta de dados
 
@@ -137,7 +158,7 @@ A preparação dos dados é realizada por scripts Python localizados na pasta `f
 Na raiz do projeto, execute:
 
 ```bash
-pip install -r ferramentas/requirements.txt
+pip install -r requirements.txt
 ```
 
 ### Organização dos dados
@@ -252,14 +273,35 @@ O arquivo `.gitignore` exclui os principais diretórios de dados e arquivos loca
 
 A coleta deve utilizar apenas participantes que tenham consentido com a participação na pesquisa, conforme os procedimentos e autorizações aplicáveis ao TCC.
 
-## 8. Estado atual e próximas etapas
+## 8. Treino e exportação do modelo
 
-O projeto está em desenvolvimento e contempla a coleta e preparação dos dados para o futuro sistema de reconhecimento.
+O modelo é uma rede GRU que recebe 30 quadros com 132 características das mãos. Os vídeos são da base V-LIBRASIL (3 articuladores por sinal).
 
-As próximas etapas previstas são:
+Com o ambiente Python ativado, na raiz do projeto:
 
-3. Treinar o primeiro modelo de reconhecimento;
-4. Integrar o modelo ao site;
-5. Avaliar os resultados por meio de métricas como acurácia, F1-score e matriz de confusão;
-6. Refinar a interface, a documentação e a metodologia do TCC.
+```bash
+pip install tensorflow scikit-learn
+python ferramentas/preparar_dados.py            # só se houver gravações do site
+python treino/treinar_validacao_cruzada.py
+python treino/exportar_para_web.py
+```
 
+O treino usa os vídeos já preparados (`treino/preparar_videos.py`) e as gravações do site, avaliando sempre com uma pessoa que ficou fora do treino.
+
+### Resultados iniciais
+
+Validação cruzada por articulador, apenas com os 60 vídeos (média das 3 rodadas; o acaso seria 5% de acurácia):
+
+| Modelo | Acurácia | Precisão | Recall | F1 |
+|---|---|---|---|---|
+| GRU | 11,7% | 6,1% | 11,7% | 7,3% |
+| Regressão logística (referência) | 20,0% | 13,0% | 20,0% | 14,4% |
+
+Os relatórios ficam em `treino/resultados/` e são sobrescritos a cada novo treino.
+
+## 9. Próximas etapas
+
+- Coletar amostras de pelo menos cinco participantes;
+- Conferir os sinais com pessoas surdas ou intérpretes;
+- Avaliar novamente (acurácia, precisão, recall, F1-score e matriz de confusão);
+- Avaliar a usabilidade do site e atualizar a documentação do TCC.
