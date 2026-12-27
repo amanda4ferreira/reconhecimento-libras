@@ -1138,3 +1138,94 @@ select {
         transition: none;
     }
 }
+
+
+/* =========================================================
+   MODOS E TELA DE ATENDIMENTO
+   ========================================================= */
+
+.modos {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface-muted);
+    border-radius: 999px;
+}
+
+.modos button {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: transparent;
+    color: var(--text-light);
+    font: 700 14px var(--font);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.modos button[aria-pressed="true"] {
+    background: var(--primary);
+    color: #fff;
+}
+
+body[data-modo="atendimento"] .capture-card,
+body[data-modo="atendimento"] .result-card,
+body[data-modo="coleta"] .recognize-card {
+    display: none;
+}
+
+body[data-modo="atendimento"] .workspace {
+    grid-template-columns: minmax(0, 1.3fr) minmax(340px, 1fr);
+}
+
+.camera-actions .btn:disabled,
+.recognize-actions .btn:disabled.btn-danger {
+    display: none;
+}
+
+.recognize-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.recognize-actions {
+    grid-template-columns: 1fr;
+    margin-top: 16px;
+}
+
+.recognize-actions .btn {
+    min-height: 60px;
+    font-size: 18px;
+}
+
+.recognize-result {
+    margin-top: 16px;
+    padding: 24px;
+    text-align: center;
+}
+
+.recognize-word {
+    margin: 8px 0;
+    font-size: clamp(40px, 5vw, 64px);
+}
+
+.recognize-word.is-uncertain {
+    font-size: 28px;
+}
+
+.recognize-top {
+    list-style-position: inside;
+    padding-left: 0;
+}
+
+@media (max-width: 980px) {
+    body[data-modo="atendimento"] .workspace {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .brand-text {
+        display: none;
+    }
+}
