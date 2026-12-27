@@ -1,8 +1,9 @@
 """
-Treina e avalia o reconhecedor de sinais com VALIDAÇÃO CRUZADA POR ARTICULADOR.
+Treina e avalia o reconhecedor de sinais com VALIDAÇÃO CRUZADA POR PESSOA.
 
-Em cada rodada, o modelo treina com dois articuladores e é testado no terceiro
-(que ele nunca viu). Isso mede o que importa: reconhecer um sinal feito por
+Em cada rodada, o modelo treina com todas as pessoas menos uma e é testado nela
+(que ele nunca viu). São os 3 articuladores da V-LIBRASIL e, se existirem, os
+participantes gravados pelo site (rode antes ferramentas/preparar_dados.py). Isso mede o que importa: reconhecer um sinal feito por
 uma pessoa nova. Ao final, treina o modelo definitivo com os 3 articuladores.
 
 Instalação (uma vez, com o .venv ativado):
@@ -13,6 +14,7 @@ Uso (na raiz do projeto):
     python treino/treinar_validacao_cruzada.py --rapido     # teste rápido (poucas épocas)
 
 Lê:    treino/dados/preparado/dataset_videos.npz
+       dados_preparados/dataset.npz   (gravações do site, opcional)
 Depois do treino, exporte o modelo para o site com:
     python treino/exportar_para_web.py
 
@@ -38,6 +40,7 @@ from sklearn.preprocessing import StandardScaler
 
 PASTA = Path(__file__).resolve().parent
 DATASET = PASTA / "dados" / "preparado" / "dataset_videos.npz"
+DATASET_SITE = PASTA.parent / "dados_preparados" / "dataset.npz"
 RESULTADOS = PASTA / "resultados"
 MODELOS = PASTA / "modelos"
 
@@ -46,6 +49,42 @@ POR_SLOT = 66                      # 63 forma + 2 pulso + 1 presença
 PRESENCA = [65, 131]
 PULSO = [63, 64, 129, 130]
 FORMA = [i for s in (0, POR_SLOT) for i in range(s, s + 63)]
+
+
+# ---------------------------------------------------------------------
+# Dados: vídeos + gravações do site
+# ---------------------------------------------------------------------
+# O site grava o nome em português; os vídeos usam o nome da pasta.
+NOME_NO_SITE = {"Médico (doutor)": "Medico", "Dor de cabeça": "Dor_de_cabeca",
+                "Dor de garganta": "Dor_de_garganta", "Café": "Cafe", "Feijões": "Feijoes"}
+
+
+def carregar_dados():
+    """Devolve X, índices y, nomes das classes e a pessoa de cada amostra."""
+    d = np.load(DATASET, allow_pickle=True)
+    classes = [str(c) for c in d["classes"]]
+    X = [x for x in d["X"]]
+    y = [int(i) for i in d["y"]]
+    pessoas = [f"Articulador{a}" for a in d["articulador"]]
+
+    if not DATASET_SITE.exists():
+        print("Sem gravações do site (dados_preparados/dataset.npz): usando só os vídeos.")
+    else:
+        site = np.load(DATASET_SITE, allow_pickle=True)
+        nomes = [str(c) for c in site["classes"]]
+        ignorados = set()
+        for x, i, pessoa in zip(site["X"], site["y"], site["participantes"]):
+            nome = NOME_NO_SITE.get(nomes[int(i)], nomes[int(i)])
+            if nome not in classes:
+                ignorados.add(nomes[int(i)])
+                continue
+            X.append(x)
+            y.append(classes.index(nome))
+            pessoas.append(f"site_{pessoa}")
+        if ignorados:
+            print(f"AVISO: sinais do site sem classe correspondente (ignorados): {sorted(ignorados)}")
+
+    return np.stack(X).astype(np.float32), np.array(y), classes, np.array(pessoas)
 
 
 # ---------------------------------------------------------------------
@@ -128,21 +167,29 @@ def main():
         sys.exit(f"ERRO: {DATASET} não encontrado. Rode preparar_videos.py antes.")
 
     import tensorflow as tf
-    d = np.load(DATASET, allow_pickle=True)
-    X, y, classes, art = d["X"], d["y"], [str(c) for c in d["classes"]], d["articulador"]
+    X, y, classes, pessoas = carregar_dados()
     n = len(classes)
-    print(f"Dados: {X.shape} | {n} classes | articuladores {sorted(set(art.tolist()))}")
+    grupos = sorted(set(pessoas.tolist()))
+    print(f"Dados: {X.shape} | {n} classes | {len(grupos)} pessoas: {grupos}")
+
+    # Com mais amostras, gera menos variações de cada uma (mantém o treino rápido).
+    # Só com os 60 vídeos, continua com as 40 de antes.
+    def n_copias(amostras):
+        return min(args.copias, max(2, 2400 // amostras))
+
+    for antiga in RESULTADOS.glob("matriz_confusao_rodada_*.csv"):
+        antiga.unlink()
 
     RESULTADOS.mkdir(exist_ok=True)
     MODELOS.mkdir(exist_ok=True)
     linhas, por_classe = [], []
 
-    for teste in sorted(set(art.tolist())):
-        tr, te = art != teste, art == teste
-        print(f"\n=== Rodada: teste no Articulador{teste} "
+    for rodada, teste in enumerate(grupos, start=1):
+        tr, te = pessoas != teste, pessoas == teste
+        print(f"\n=== Rodada {rodada}/{len(grupos)}: teste em {teste} "
               f"(treino {tr.sum()} amostras, teste {te.sum()}) ===")
-        rng = np.random.default_rng(args.semente + teste)
-        tf.keras.utils.set_random_seed(args.semente + teste)
+        rng = np.random.default_rng(args.semente + rodada)
+        tf.keras.utils.set_random_seed(args.semente + rodada)
 
         # modelo de referência (sem aumento de dados)
         esc = StandardScaler().fit(resumo_amostra(X[tr]))
@@ -150,7 +197,7 @@ def main():
         m_ref = metricas(y[te], ref.predict(esc.transform(resumo_amostra(X[te]))), n)
 
         # GRU
-        Xa, ya = expandir(X[tr], y[tr], args.copias, rng)
+        Xa, ya = expandir(X[tr], y[tr], n_copias(int(tr.sum())), rng)
         modelo = criar_gru(n)
         hist = modelo.fit(Xa, ya, epochs=args.epocas, batch_size=32, verbose=0, shuffle=True)
         prev = modelo.predict(X[te], verbose=0).argmax(axis=1)
@@ -161,17 +208,17 @@ def main():
               f"recall {m_gru['recall']:.3f} | F1 {m_gru['f1']:.3f} "
               f"(acurácia no treino: {hist.history['accuracy'][-1]:.3f})")
 
-        linhas.append({"rodada": f"teste_Articulador{teste}", "modelo": "GRU", **m_gru})
-        linhas.append({"rodada": f"teste_Articulador{teste}", "modelo": "Referencia_RegLog", **m_ref})
+        linhas.append({"rodada": f"teste_{teste}", "modelo": "GRU", **m_gru})
+        linhas.append({"rodada": f"teste_{teste}", "modelo": "Referencia_RegLog", **m_ref})
 
         cm = confusion_matrix(y[te], prev, labels=range(n))
         pd.DataFrame(cm, index=classes, columns=classes).to_csv(
-            RESULTADOS / f"matriz_confusao_rodada_{teste}.csv", encoding="utf-8-sig")
+            RESULTADOS / f"matriz_confusao_rodada_{rodada}.csv", encoding="utf-8-sig")
         for i, c in enumerate(classes):
             idx = y[te] == i
             if idx.any():
-                por_classe.append({"classe": c, "rodada": teste,
-                                   "acertou": int((prev[idx] == i).all())})
+                por_classe.append({"classe": c, "rodada": rodada,
+                                   "acertou": float((prev[idx] == i).mean())})
 
     df = pd.DataFrame(linhas)
     df.to_csv(RESULTADOS / "metricas_por_rodada.csv", index=False, encoding="utf-8-sig")
@@ -180,10 +227,10 @@ def main():
     pc = pd.DataFrame(por_classe).groupby("classe")["acertou"].mean().sort_values()
 
     # modelo definitivo com todos os articuladores
-    print("\nTreinando o modelo definitivo com os 3 articuladores...")
+    print(f"\nTreinando o modelo definitivo com as {len(grupos)} pessoas...")
     rng = np.random.default_rng(args.semente)
     tf.keras.utils.set_random_seed(args.semente)
-    Xa, ya = expandir(X, y, args.copias, rng)
+    Xa, ya = expandir(X, y, n_copias(len(X)), rng)
     final = criar_gru(n)
     final.fit(Xa, ya, epochs=args.epocas, batch_size=32, verbose=0, shuffle=True)
     final.save(MODELOS / "libras_gru.keras")
@@ -200,24 +247,24 @@ def main():
     fracos = pc[pc < 0.5]
     md = f"""# Relatório de treino e avaliação
 
-Validação cruzada por articulador: em cada rodada, treino com 2 articuladores e
-teste no terceiro, que o modelo não viu. Média ± desvio padrão das 3 rodadas.
+Validação cruzada por pessoa: em cada rodada, treino com todas menos uma e
+teste nela, que o modelo não viu. Média ± desvio padrão das {len(grupos)} rodadas.
 Precisão, recall e F1 são médias macro (todas as classes com o mesmo peso).
 
 {tabela(resumo)}
 
 ## Parâmetros
-- Amostras: {len(X)} ({n} classes x {len(X)//n} articuladores), formato {X.shape[1]}x{X.shape[2]}
-- Épocas: {args.epocas} | variações por amostra (aumento de dados): {args.copias} | semente: {args.semente}
+- Amostras: {len(X)} ({n} classes, {len(grupos)} pessoas: {", ".join(grupos)}), formato {X.shape[1]}x{X.shape[2]}
+- Épocas: {args.epocas} | variações por amostra no modelo final: {n_copias(len(X))} | semente: {args.semente}
 - Modelo GRU: GRU(64) -> Dense(64) -> Dropout(0,4) -> Dense({n}, softmax)
 - Referência: regressão logística sobre média e desvio de cada característica
 
-## Taxa de acerto por classe (fração das 3 rodadas em que o sinal foi reconhecido)
+## Taxa de acerto por classe (média das rodadas)
 {chr(10).join(f"- {c}: {v:.2f}" for c, v in pc.items())}
 
 ## Limitações a registrar
-- Cada rodada de teste tem {n} vídeos (1 por classe): a acurácia varia em passos de {100/n:.0f}%.
-- Só 3 articuladores: o resultado mede generalização para poucas pessoas.
+- Cada rodada testa uma única pessoa; o número de amostras varia entre as rodadas.
+- Só {len(grupos)} pessoas: o resultado mede generalização para poucas pessoas.
 - O número de épocas foi fixado antes do teste, sem ajuste nos dados de teste.
 """
     (RESULTADOS / "relatorio_treino.md").write_text(md, encoding="utf-8")
