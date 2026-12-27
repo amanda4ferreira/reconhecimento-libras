@@ -2,7 +2,7 @@ import {
     FilesetResolver,
     HandLandmarker,
     DrawingUtils
-} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+} from "./vendor/vision_bundle.js";
 
 import {
     armazenamentoPersistente,
@@ -379,14 +379,14 @@ async function inicializarMediaPipe() {
         "Carregando o sistema de detecção de mãos...";
 
     const vision = await FilesetResolver.forVisionTasks(
-        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        "./vendor/wasm"
     );
 
     handLandmarker = await HandLandmarker.createFromOptions(vision, {
 
         baseOptions: {
             modelAssetPath:
-                "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                "./vendor/hand_landmarker.task",
 
             delegate: "GPU"
         },

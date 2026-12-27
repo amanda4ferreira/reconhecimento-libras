@@ -15,7 +15,7 @@ import { carregarModelo, classificar } from "./modelo.js";
 // ---------------------------------------------------------
 
 const URL_MODELO = "./model";
-const URL_TFJS = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js";
+const URL_TFJS = "./vendor/tf.min.js";
 
 const SEGUNDOS_CONTAGEM = 3;
 
