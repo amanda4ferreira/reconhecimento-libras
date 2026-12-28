@@ -351,6 +351,7 @@
                 <label class="sr-only" for="respostaTexto">Resposta</label>
                 <input type="text" id="respostaTexto" maxlength="120" autocomplete="off"
                     placeholder="Ex.: São 10 reais">
+                <button class="btn btn-secondary" id="respostaFalar" type="button" aria-pressed="false" hidden>🎤 Falar</button>
                 <button class="btn btn-primary" type="submit">Mostrar</button>
                 <button class="btn btn-secondary" id="respostaLimpar" type="button">Limpar</button>
             </form>
@@ -362,6 +363,8 @@
                 <button type="button">Dinheiro ou cartão?</button>
                 <button type="button">Obrigado!</button>
             </div>
+
+            <p class="camera-tip resposta-aviso" id="respostaAviso" role="status" hidden></p>
 
             <p class="resposta-tela" id="respostaTela" aria-live="polite" hidden></p>
         </section>

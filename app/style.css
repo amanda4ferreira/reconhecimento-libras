@@ -1289,3 +1289,13 @@ body[data-modo="coleta"] .resposta-card {
     text-align: center;
     overflow-wrap: anywhere;
 }
+
+.resposta-aviso {
+    margin-top: 12px;
+}
+
+#respostaFalar[aria-pressed="true"] {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+}
