@@ -1,6 +1,6 @@
 // Mostra em letras grandes o que o atendente escreve para a pessoa surda.
-// O texto digitado não é salvo nem enviado. Já a voz (botão Falar) é convertida
-// em texto pelo serviço do próprio navegador, que precisa de internet.
+// O texto digitado não é salvo nem enviado. A voz (botão Falar) é convertida no
+// próprio computador quando o navegador permite; senão, pelo serviço on-line dele.
 const formulario = document.getElementById("respostaForm");
 const campo = document.getElementById("respostaTexto");
 const tela = document.getElementById("respostaTela");
@@ -39,7 +39,8 @@ const ERROS = {
     "not-allowed": "Permita o uso do microfone no navegador.",
     "service-not-allowed": "Este navegador não permite converter voz em texto.",
     "audio-capture": "Nenhum microfone foi encontrado.",
-    "network": "Para falar é preciso internet. Digite a resposta.",
+    "network": "Sem internet, e a voz offline não está disponível. Digite a resposta.",
+    "language-not-supported": "A voz offline em português não está instalada.",
     "no-speech": "Não ouvi nada. Tente de novo."
 };
 
@@ -54,6 +55,11 @@ if (Reconhecedor) {
     voz.interimResults = true;
     let ouvindo = false;
 
+    // Voz sem internet (Chrome 139 ou mais novo): o idioma é baixado uma vez
+    const OFFLINE = { langs: ["pt-BR"], processLocally: true };
+    let situacao = "unavailable";
+    Reconhecedor.available?.(OFFLINE).then(valor => { situacao = valor; }).catch(() => {});
+
     const marcar = estado => {
         ouvindo = estado;
         botaoFalar.setAttribute("aria-pressed", estado);
@@ -61,7 +67,11 @@ if (Reconhecedor) {
     };
 
     botaoFalar.hidden = false;
-    botaoFalar.addEventListener("click", () => {
+    botaoFalar.addEventListener("click", async () => {
+        if (botaoFalar.disabled) {
+            return;
+        }
+
         if (ouvindo) {
             voz.stop();
             return;
@@ -69,7 +79,20 @@ if (Reconhecedor) {
 
         // Evita que o microfone ouça a voz do próprio site
         window.speechSynthesis?.cancel();
-        avisar("Ouvindo… fale a resposta.");
+
+        if (situacao === "downloadable" || situacao === "downloading") {
+            botaoFalar.disabled = true;
+            avisar("Baixando o português para usar a voz sem internet…");
+            const instalou = await Reconhecedor.install(OFFLINE).catch(() => false);
+            situacao = instalou ? "available" : "unavailable";
+            botaoFalar.disabled = false;
+        }
+
+        const local = situacao === "available";
+        if ("processLocally" in voz) {
+            voz.processLocally = local;
+        }
+        avisar(local ? "Ouvindo (sem internet)… fale a resposta." : "Ouvindo (on-line)… fale a resposta.");
         marcar(true);
         voz.start();
     });
