@@ -4,13 +4,16 @@ Deixa o site funcionando SEM INTERNET.
 Rode UMA VEZ, com internet, na raiz do projeto:
     python ferramentas/preparar_offline.py
 
-1. Baixa para app/vendor/ as bibliotecas e o modelo que detecta as mãos.
+1. Baixa para app/vendor/ as bibliotecas, o modelo que detecta as mãos e a
+   voz offline do atendente (Vosk em português, cerca de 31 MB).
 2. Ajusta app/script.js e app/reconhecimento.js para usar essas cópias.
 Pode rodar de novo sem problema: o que já foi feito é mantido.
 """
 import shutil
 import sys
+import tarfile
 import urllib.request
+import zipfile
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app"
@@ -20,6 +23,8 @@ VISAO = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14"
 TFJS = "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"
 MAOS = ("https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
         "hand_landmarker/float16/1/hand_landmarker.task")
+VOSK = "https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js"
+VOZ = "https://alphacephei.com/vosk/models/vosk-model-small-pt-0.3.zip"
 
 ARQUIVOS = {
     "vision_bundle.js": f"{VISAO}/vision_bundle.mjs",
@@ -28,6 +33,7 @@ ARQUIVOS = {
         "vision_wasm_nosimd_internal.js", "vision_wasm_nosimd_internal.wasm")},
     "tf.min.js": TFJS,
     "hand_landmarker.task": MAOS,
+    "vosk.js": VOSK,
 }
 
 # (arquivo do site, endereço na internet, caminho local)
@@ -52,11 +58,34 @@ def baixar(nome, url):
     parcial.replace(destino)
 
 
+def preparar_voz():
+    """Baixa o modelo de voz (.zip) e converte para o formato do navegador (.tar.gz)."""
+    destino = VENDOR / "vosk-pt.tar.gz"
+    if destino.exists():
+        print(f"já existe: {destino.name}")
+        return
+    baixar("vosk-pt.zip", VOZ)
+    print("convertendo a voz offline ...", flush=True)
+    pacote = VENDOR / "vosk-pt.zip"
+    parcial = VENDOR / "vosk-pt.parcial"
+    with zipfile.ZipFile(pacote) as origem, tarfile.open(parcial, "w:gz") as saida:
+        for item in origem.infolist():
+            if item.is_dir():
+                continue
+            info = tarfile.TarInfo("model/" + item.filename.split("/", 1)[1])
+            info.size = item.file_size
+            with origem.open(item) as arquivo:
+                saida.addfile(info, arquivo)
+    parcial.replace(destino)
+    pacote.unlink()
+
+
 def main():
     try:
         for nome, url in ARQUIVOS.items():
             baixar(nome, url)
-    except OSError as erro:
+        preparar_voz()
+    except (OSError, zipfile.BadZipFile) as erro:
         sys.exit(f"ERRO ao baixar: {erro}\nNada foi alterado no site. Confira a internet e rode de novo.")
 
     for arquivo, antigo, novo in TROCAS:
