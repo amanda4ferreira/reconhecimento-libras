@@ -30,11 +30,17 @@ function criarCamada(tf, c, primeira, entrada) {
 
     const base = primeira ? { inputShape: entrada } : {};
 
+    // Os pesos são substituídos pelos treinados logo depois, então não vale
+    // calcular valores iniciais (o padrão "ortogonal" das redes GRU/LSTM é
+    // muito lento no navegador e deixava o site em "Carregando modelo...").
+    const semSorteio = { kernelInitializer: "zeros", recurrentInitializer: "zeros" };
+
     switch (c.tipo) {
 
         case "GRU":
             return tf.layers.gru({
                 ...base,
+                ...semSorteio,
                 units: c.unidades,
                 activation: ativacao(c.ativacao) || "tanh",
                 recurrentActivation: c.ativacao_recorrente || "sigmoid",
@@ -44,6 +50,7 @@ function criarCamada(tf, c, primeira, entrada) {
         case "LSTM":
             return tf.layers.lstm({
                 ...base,
+                ...semSorteio,
                 units: c.unidades,
                 activation: ativacao(c.ativacao) || "tanh",
                 recurrentActivation: c.ativacao_recorrente || "sigmoid",
