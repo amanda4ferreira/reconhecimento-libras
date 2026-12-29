@@ -1299,3 +1299,13 @@ body[data-modo="coleta"] .resposta-card {
     border-color: var(--danger);
     color: #fff;
 }
+
+.aviso-prototipo {
+    margin: 0 0 18px;
+    padding: 10px 14px;
+    background: #fff4d8;
+    border: 1px solid #ffb84d;
+    border-radius: 10px;
+    color: #5c4300;
+    font-size: 0.9rem;
+}
