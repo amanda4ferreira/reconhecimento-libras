@@ -3,7 +3,7 @@
 const CACHE = "libras-v1";
 
 const OBRIGATORIOS = [
-    "./", "index.html", "style.css",
+    "./", "index.html", "style.css", "favicon.png",
     "script.js", "abas.js", "armazenamento.js", "modelo.js", "preparacao.js",
     "reconhecimento.js", "resposta.js", "offline.js",
     "model/modelo.json", "model/pesos.bin",
