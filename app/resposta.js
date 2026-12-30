@@ -51,7 +51,6 @@ const ERROS = {
 const FALHAS_DO_NAVEGADOR = ["network", "service-not-allowed", "language-not-supported"];
 
 let parar = null;          // função que encerra a escuta em andamento
-let navegadorFalhou = false;
 let modeloVosk = null;
 
 function avisar(texto) {
@@ -205,7 +204,6 @@ if (Reconhecedor) {
         marcar(null);
         if (tentarVosk && await temVosk) {
             tentarVosk = false;
-            navegadorFalhou = true;
             ouvirComVosk();
         } else if (aviso.textContent.startsWith("Ouvindo")) {
             avisar("");
@@ -230,16 +228,10 @@ botaoFalar.addEventListener("click", async () => {
     // Evita que o microfone ouça a voz do próprio site
     window.speechSynthesis?.cancel();
 
-    if (navigator.onLine && (situacao === "downloadable" || situacao === "downloading")) {
-        botaoFalar.disabled = true;
-        avisar("Baixando o português para usar a voz sem internet…");
-        const instalou = await Reconhecedor.install(OFFLINE).catch(() => false);
-        situacao = instalou ? "available" : "unavailable";
-        botaoFalar.disabled = false;
-    }
-
-    const local = situacao === "available";
-    const semServico = !voz || (!local && (!navigator.onLine || navegadorFalhou));
+    // Com internet: a voz do navegador, que escreve enquanto a pessoa fala.
+    // Sem internet: a voz local do navegador, se já houver, ou o Vosk.
+    const local = !navigator.onLine && situacao === "available";
+    const semServico = !voz || (!navigator.onLine && !local);
 
     if (semServico && await temVosk) {
         ouvirComVosk();
