@@ -166,6 +166,15 @@ async function ouvirComVosk() {
     }
 }
 
+// Sem internet, já deixa o Vosk carregado para o botão Falar responder rápido
+async function adiantarVosk() {
+    if (!navigator.onLine && await temVosk) {
+        carregarVosk().catch(erro => console.warn("Voz offline:", erro));
+    }
+}
+adiantarVosk();
+window.addEventListener("offline", adiantarVosk);
+
 // ----- Voz do navegador -----
 let voz = null;
 let situacao = "unavailable";
